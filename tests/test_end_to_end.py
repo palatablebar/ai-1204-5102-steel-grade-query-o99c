@@ -225,6 +225,99 @@ class TestEndToEndWorkflow(unittest.TestCase):
         self.assertIn("S355JR", tickets_by_cand)
         self.assertEqual(tickets_by_cand["S355JR"].rule_code, "IMPACT_ENERGY_FLOOR_VIOLATION")
 
+    def test_rewrite_entry_recognizes_newly_published_grade_q460c(self) -> None:
+        """A grade carried only by the live dictionary (Q460C) is found by the rewrite entry."""
+        bundle = build_service_bundle(db_path=self.db_path, initial_edition_id="GB1591-2018")
+        res = bundle.rewriter.rewrite_query("低合金中厚板 Q460C δ=16±0.5mm C≤0.20%")
+        self.assertEqual(res.source_grades, ("Q460C",))
+        self.assertIn("Q460C", res.accepted_grades)
+        self.assertIn("GB:Q460C", res.best_expression)
+        self.assertIn("t<=16.5mm", res.best_expression)
+        self.assertNotEqual(res.best_expression, "")
+
+    def test_upstream_wordlist_revision_invalidates_and_recomputes(self) -> None:
+        """Adding an unseen code upstream changes the hash and the rewrite entry picks it up."""
+        bundle = build_service_bundle(db_path=self.db_path, initial_edition_id="GB1591-2018")
+        query = "Q550D δ=16mm"
+        before = bundle.rewriter.rewrite_query(query)
+        self.assertEqual(before.source_grades, ())
+
+        row = bundle.store.get_edition_row("GB1591-2018")
+        assert row is not None
+        import copy
+
+        revised = copy.deepcopy(row["payload"])
+        revised["grades"].append(
+            {
+                "code": "Q550D",
+                "standard": "GB",
+                "alloy_family": "hsla_structural",
+                "yield_mpa": 550.0,
+                "tensile_min_mpa": 620.0,
+                "impact_temp_c": -20.0,
+                "impact_joules": 34.0,
+                "max_c": 0.18,
+                "max_s": 0.025,
+                "max_p": 0.025,
+                "max_ceq": 0.46,
+                "thickness_derating": [{"max_mm": 16.0, "yield_mpa": 550.0}],
+                "mill_availability": 0.78,
+            }
+        )
+        new_hash = bundle.dict_store.register_edition_payload(
+            edition_id="GB1591-2018",
+            payload=revised,
+            published_date=row["published_date"],
+            description=row["description"],
+        )
+        after = bundle.rewriter.rewrite_query(query)
+        self.assertEqual(after.source_grades, ("Q550D",))
+        self.assertNotEqual(after.edition_hash, before.edition_hash)
+        self.assertEqual(after.edition_hash, new_hash)
+        self.assertGreaterEqual(bundle.dict_store.cache_telemetry().evictions, 1)
+
+    def test_withdrawn_grade_drops_expression_on_recompute(self) -> None:
+        """Removing Q460C from the dictionary makes retrieval and rewrite stop emitting its expression."""
+        bundle = build_service_bundle(db_path=self.db_path, initial_edition_id="GB1591-2018")
+        query = "低合金中厚板 Q460C δ=16±0.5mm C≤0.20%"
+        before = bundle.rewriter.rewrite_query(query)
+        self.assertIn("Q460C", before.best_expression)
+
+        row = bundle.store.get_edition_row("GB1591-2018")
+        assert row is not None
+        import copy
+
+        revised = copy.deepcopy(row["payload"])
+        revised["grades"] = [g for g in revised["grades"] if g["code"] != "Q460C"]
+        revised["crosswalk_edges"] = [
+            e
+            for e in revised["crosswalk_edges"]
+            if e["src"] != "Q460C" and e["dst"] != "Q460C"
+        ]
+        bundle.dict_store.register_edition_payload(
+            edition_id="GB1591-2018",
+            payload=revised,
+            published_date=row["published_date"],
+            description=row["description"],
+        )
+
+        after = bundle.rewriter.rewrite_query(query)
+        self.assertEqual(after.source_grades, ())
+        self.assertEqual(after.best_expression, "")
+        self.assertNotIn("Q460C", after.best_expression)
+        self.assertNotEqual(before.edition_hash, after.edition_hash)
+
+    def test_new_grade_with_fullwidth_and_zero_width_keeps_exact_offsets(self) -> None:
+        """Full-width and embedded ZWSP inside the new code never shift versioned char offsets."""
+        bundle = build_service_bundle(db_path=self.db_path, initial_edition_id="GB1591-2018")
+        for raw in ("Ｑ４６０Ｃ　δ＝１６±０．５ｍｍ", "Q4​60C δ=16mm"):
+            lex = bundle.rewriter.analyze_query(raw)
+            self.assertEqual(lex.grade_mentions, ("Q460C",))
+            for tok in lex.tokens:
+                self.assertEqual(raw[tok.start : tok.end], tok.raw_text)
+            grade_tok = next(t for t in lex.tokens if t.normalized == "Q460C")
+            self.assertEqual(raw[grade_tok.start : grade_tok.end], grade_tok.raw_text)
+
 
 if __name__ == "__main__":
     unittest.main()

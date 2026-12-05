@@ -116,6 +116,7 @@ class SteelQueryRequestHandler(BaseHTTPRequestHandler):
                         "active_state": state.to_dict(),
                         "editions": bundle.dict_store.list_editions(),
                         "cache_telemetry": bundle.dict_store.cache_telemetry().to_dict(),
+                        "grade_lexicon": bundle.rewriter.lexicon_for_edition().to_summary_dict(),
                     },
                 )
                 return
@@ -172,7 +173,11 @@ class SteelQueryRequestHandler(BaseHTTPRequestHandler):
 
             if path == "/api/v1/lexer/analyze":
                 raw_query = str(body.get("query", ""))
-                lex_result = bundle.lexer.analyze(raw_query)
+                edition_id = body.get("edition_id")
+                lex_result = bundle.rewriter.analyze_query(
+                    raw_query,
+                    edition_id=str(edition_id) if edition_id is not None else None,
+                )
                 self._send_json(
                     HTTPStatus.OK,
                     {

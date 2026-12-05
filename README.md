@@ -7,6 +7,7 @@
 ## 核心特性
 
 - **零第三方依赖**：仅依赖 Python 3.11 标准库（`sqlite3`、`http.server`、`argparse`、`math`、`hashlib`、`json`、`re`、`unittest`），无需 `pip` 或 `uv` 联网安装，原生兼容 Apple Silicon (`arm64`) 与 `amd64`。
+- **词典驱动切词**：牌号词表由当前生效词典快照按 `(edition_id, edition_hash)` 动态构建，上游新增牌号（如 `Q460C`）无需改代码即被检索与等价改写识别；撤出牌号同步失效，旧改写结果一并重算。
 - **七个物理隔离领域子包**：`alloy_lexer`、`standard_crosswalk`、`smelt_dict_store`、`yield_floor_guard`、`beam_rewrite_engine`、`rollout_window_mgr`、`grade_replay_ledger`，严格遵循无环依赖图（DAG）与公开门面通信。
 - **SQLite WAL 跨模块状态传播**：词典版本通过 CAS 乐观锁在 SQLite WAL 中切流后，自动触发基于 `(edition_id, edition_hash)` 的缓存失效、等价类刷新、屈服强度下限更新与审计台账留痕。
 - **安全与数值不变式**：字符级原文 Offset 对齐、并查集顺序无关代表元、硬安全门禁不可被相似度覆盖、束搜索防环与长度归一化、最大值平移数值稳定 `logsumexp`/`softmax`、空查询/零命中零分母保护。
@@ -25,7 +26,7 @@ sample_data/
   metallurgy_editions_seed.json
 src/steel_grade_query/
   core/edition_sqlite.py       # SQLite WAL 存储、CAS 乐观锁与原子 JSON 落盘
-  alloy_lexer/                 # M1: 混排词法切分与原文字符级 Offset 映射
+  alloy_lexer/                 # M1: 混排词法切分、词典动态扩词与原文字符级 Offset 映射
   standard_crosswalk/          # M2: 跨标准等价类合并与顺序无关代表元归一
   smelt_dict_store/            # M3: 冶炼词典快照存储与版本哈希缓存失效
   yield_floor_guard/           # M4: 屈服强度/冲击功下限硬性裁决与低标拦截单

@@ -6,6 +6,7 @@ import hashlib
 from typing import Sequence
 
 from steel_grade_query.alloy_lexer.contracts import LexerResult
+from steel_grade_query.alloy_lexer.lexicon import GradeLexicon, build_grade_lexicon
 from steel_grade_query.alloy_lexer.service import AlloyLexerService
 from steel_grade_query.beam_rewrite_engine.beam_decoder import (
     format_rewrite_expression,
@@ -41,6 +42,47 @@ class BeamRewriteEngineService:
         self._crosswalk = crosswalk_service
         self._guard = guard_service
         self._default_config = default_config or BeamConfig()
+        self._lexicon_cache: dict[tuple[str, str], GradeLexicon] = {}
+
+    def _lexicon_for_request(self, snapshot: EditionSnapshot) -> GradeLexicon:
+        """Build or reuse a lexicon scoped to the snapshot's ``(edition_id, edition_hash)``.
+
+        Caching by hash means an upstream word-list revision (or an edition switch)
+        both invalidates the old vocabulary and makes withdrawn codes disappear.
+        """
+        key = snapshot.cache_key()
+        cached = self._lexicon_cache.get(key)
+        if cached is not None:
+            return cached
+        lexicon = build_grade_lexicon(
+            edition_id=snapshot.edition_id,
+            edition_hash=snapshot.edition_hash,
+            grade_pairs=(
+                (code, spec.standard) for code, spec in sorted(snapshot.grades.items())
+            ),
+            source="edition_snapshot",
+        )
+        self._lexicon_cache.clear()
+        self._lexicon_cache[key] = lexicon
+        return lexicon
+
+    def lexicon_for_edition(self, edition_id: str | None = None) -> GradeLexicon:
+        """Return the dictionary-driven grade lexicon for the active or named edition."""
+        snapshot = (
+            self._dict_service.get_edition_snapshot(edition_id)
+            if edition_id is not None
+            else self._dict_service.get_active_snapshot()
+        )
+        return self._lexicon_for_request(snapshot)
+
+    def analyze_query(
+        self,
+        raw_query: str,
+        edition_id: str | None = None,
+    ) -> LexerResult:
+        """Lex a query against the same dictionary that end-to-end rewriting uses."""
+        lexicon = self.lexicon_for_edition(edition_id)
+        return self._lexer.with_lexicon(lexicon).analyze(raw_query)
 
     def rewrite_query(
         self,
@@ -59,9 +101,9 @@ class BeamRewriteEngineService:
             if edition_id is not None
             else self._dict_service.get_active_snapshot()
         )
-        lexer_result = self._lexer.analyze(raw_query)
+        lexicon = self._lexicon_for_request(snapshot)
+        lexer_result = self._lexer.with_lexicon(lexicon).analyze(raw_query)
         warnings = list(lexer_result.warnings)
-
         if not lexer_result.grade_mentions:
             warnings.append("no_known_steel_grade_found")
             return RewriteResult(

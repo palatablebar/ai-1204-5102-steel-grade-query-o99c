@@ -22,7 +22,8 @@ core.edition_sqlite (SQLite WAL + CAS + 原子 JSON 落盘)
 
 ### 2.1 词法输出 (`LexerResult`, M1)
 - `tokens`: 有序非重叠 `AlloyToken` 元组，强制满足不变式 `raw_query[tok.start:tok.end] == tok.raw_text`。
-- `thickness_specs`: `ParsedThickness`，以 `effective_thickness_mm()` 给出用于屈服折减的控制厚度（含正公差或范围上限）。
+- `grade_mentions`: 由当前生效词典（`GradeLexicon`）动态构建的牌号词表识别，新增牌号无需改代码即被切分；快照之外的历史/外挂词表可经 `build_grade_lexicon(..., extra_entries=...)` 以 `(展开模式, 规范牌号, 标准)` 三元组接入，解析到现行等价牌号。
+- `thickness_specs`: `ParsedThickness`，以 `effective_thickness_mm()` 给出用于屈服折减的控制厚度（含正公差或范围上限）；牌号尾部紧贴的 `16mm`/`16±0.5mm`/`12mm*2000*6000` 按折叠流偏移归属，不切断厚度条件。
 - `chemistry_limits`: `ParsedChemistry`，负值或超过 100% 的化学元素上限标记 `is_valid=False` 并记入 `warnings`。
 - `impact_specs`: `ParsedImpact`，提取低温冲击温度（℃）与最小冲击功（J）。
 
@@ -58,7 +59,7 @@ core.edition_sqlite (SQLite WAL + CAS + 原子 JSON 落盘)
 | GET | `/api/v1/editions` | 查询词典版本清单、生效状态与缓存失效统计 | 200 |
 | GET | `/api/v1/crosswalk` | 查询全量等价类或 `?grade=<code>` 的规范代表元与候选 | 200 / 400 |
 | GET | `/api/v1/ledger` | 查询已持久化审计台账（支持 `?edition=&limit=`） | 200 |
-| POST | `/api/v1/lexer/analyze` | 词法切分并返回原文精确 Offset 高亮区间 | 200 / 400 |
+| POST | `/api/v1/lexer/analyze` | 词法切分并返回原文精确 Offset 高亮区间（词表取自当前生效词典，可用 `edition_id` 指定版本） | 200 / 400 |
 | POST | `/api/v1/guard/check` | 单对牌号替代屈服下限与安全门禁裁决 | 200 / 400 |
 | POST | `/api/v1/rewrite` | 端到端查询改写并写入 WAL 审计台账 | 200 / 400 |
 | POST | `/api/v1/rollout/switch` | 基于 `expected_version` 的 CAS 词典版本切流 | 200 / 409 / 400 |

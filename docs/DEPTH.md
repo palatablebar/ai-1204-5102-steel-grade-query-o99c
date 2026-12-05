@@ -9,7 +9,7 @@
 
 | 编号 | 模块名称 | 核心职责与状态衔接 | 核心源码文件 | 独立测试文件 |
 | --- | --- | --- | --- | --- |
-| M1 | `alloy_lexer` | 钢号、化学元素上限、厚度公差与冲击功混排词法切分及原文字符级 Offset 映射 | `src/steel_grade_query/alloy_lexer/tokenizer.py`, `src/steel_grade_query/alloy_lexer/contracts.py`, `src/steel_grade_query/alloy_lexer/service.py` | `tests/test_alloy_lexer.py` |
+| M1 | `alloy_lexer` | 钢号、化学元素上限、厚度公差与冲击功混排词法切分及原文字符级 Offset 映射；牌号词表随当前生效词典动态构建 | `src/steel_grade_query/alloy_lexer/tokenizer.py`, `src/steel_grade_query/alloy_lexer/lexicon.py`, `src/steel_grade_query/alloy_lexer/contracts.py`, `src/steel_grade_query/alloy_lexer/service.py` | `tests/test_alloy_lexer.py` |
 | M2 | `standard_crosswalk` | GB/JIS/ASTM/EN 跨标准等价类并查集合并、顺序无关代表元归一与加权跳数扩展 | `src/steel_grade_query/standard_crosswalk/equivalencer.py`, `src/steel_grade_query/standard_crosswalk/contracts.py`, `src/steel_grade_query/standard_crosswalk/service.py` | `tests/test_standard_crosswalk.py` |
 | M3 | `smelt_dict_store` | SQLite WAL 冶炼规范词典快照存储、不可变只读映射与 `(edition_id, edition_hash)` 缓存失效 | `src/steel_grade_query/smelt_dict_store/catalog_repo.py`, `src/steel_grade_query/smelt_dict_store/contracts.py`, `src/steel_grade_query/smelt_dict_store/service.py` | `tests/test_smelt_dict_store.py` |
 | M4 | `yield_floor_guard` | 屈服强度分厚度折减、冲击温度/冲击功、合金族隔离与化学上限硬性裁决及低屈服禁代拦截单 | `src/steel_grade_query/yield_floor_guard/floor_arbiter.py`, `src/steel_grade_query/yield_floor_guard/contracts.py`, `src/steel_grade_query/yield_floor_guard/service.py` | `tests/test_yield_floor_guard.py` |
@@ -29,12 +29,17 @@
 | TRAP-45 | M1 (`alloy_lexer`) | 全角字母数字、组合符号（`≤`/`±`/`℃`/`×`）与零宽字符混排下维护逐字符原文偏移表，保证所有 token 满足 `raw[start:end] == raw_text` | `src/steel_grade_query/alloy_lexer/tokenizer.py:120`, `src/steel_grade_query/alloy_lexer/tokenizer.py:190` | `tests/test_alloy_lexer.py::TestAlloyLexer::test_trap45_fullwidth_and_symbol_exact_char_offsets`, `tests/test_alloy_lexer.py::TestAlloyLexer::test_trap45_zero_width_characters_do_not_shift_offsets` |
 | TRAP-49 | M5 (`beam_rewrite_engine`) | `stable_logsumexp` 与 `stable_softmax` 采用最大值平移防指数上溢/下溢，全 `-inf` 掩码安全返回全零分布且拒绝 `NaN` | `src/steel_grade_query/beam_rewrite_engine/beam_decoder.py:17`, `src/steel_grade_query/beam_rewrite_engine/beam_decoder.py:41` | `tests/test_beam_rewrite_engine.py::TestBeamRewriteEngine::test_trap49_extreme_logits_logsumexp_and_softmax_never_overflow`, `tests/test_beam_rewrite_engine.py::TestBeamRewriteEngine::test_trap49_all_neg_inf_masked_softmax_returns_safe_zeros` |
 | TRAP-54 | M3 (`smelt_dict_store`) | 词典快照缓存严格按 `(edition_id, edition_hash)` 索引，版本切流或词典内容原地修订时按 SHA-256 哈希自动淘汰陈旧缓存 | `src/steel_grade_query/smelt_dict_store/catalog_repo.py:109`, `src/steel_grade_query/smelt_dict_store/catalog_repo.py:141` | `tests/test_smelt_dict_store.py::TestSmeltDictStore::test_trap54_cache_invalidates_when_active_edition_switches`, `tests/test_smelt_dict_store.py::TestSmeltDictStore::test_trap54_in_place_payload_revision_changes_hash_and_evicts_cache` |
+| TRAP-58 | M1 (`alloy_lexer`) | 牌号识别改为按当前生效词典动态扩词，淘汰写死正则；上游词表新增 `Q460C` 即被检索与等价改写识别，撤出后同一机制自动停止识别，无需改代码 | `src/steel_grade_query/alloy_lexer/lexicon.py:74`, `src/steel_grade_query/alloy_lexer/tokenizer.py:225` | `tests/test_alloy_lexer.py::TestAlloyLexer::test_dictionary_driven_grade_recognized_without_hardcoded_regex`, `tests/test_alloy_lexer.py::TestAlloyLexer::test_withdrawn_code_no_longer_recognized_by_scoped_lexicon` |
+| TRAP-59 | M1 (`alloy_lexer`) | 长短牌号（`Q460C` 与 `06Cr19Ni10`）在同一查询交错时，牌号尾部紧贴的厚度/公差/板面尺寸按折叠流偏移归属，厚度条件不得被切碎或错挂 | `src/steel_grade_query/alloy_lexer/tokenizer.py:295` | `tests/test_alloy_lexer.py::TestAlloyLexer::test_interleaved_long_and_short_grades_do_not_split_thickness`, `tests/test_alloy_lexer.py::TestAlloyLexer::test_thickness_fused_to_grades_without_whitespace` |
+| TRAP-60 | M1 (`alloy_lexer`) | 全角或零宽字符夹在新牌号内部时，折叠只用于匹配、原文起止偏移逐字符回溯，`raw[start:end] == raw_text` 不变 | `src/steel_grade_query/alloy_lexer/tokenizer.py:126` | `tests/test_alloy_lexer.py::TestAlloyLexer::test_fullwidth_and_zero_width_inside_new_grade_keep_offsets` |
+| TRAP-61 | M5 (`beam_rewrite_engine`) | 词法词表按 `(edition_id, edition_hash)` 独立缓存；上游词表原地修订或版本切流后旧结果缓存失效并重算，已撤出的牌号不再保留其改写表达式 | `src/steel_grade_query/beam_rewrite_engine/service.py:47` | `tests/test_end_to_end.py::TestEndToEndWorkflow::test_upstream_wordlist_revision_invalidates_and_recomputes`, `tests/test_end_to_end.py::TestEndToEndWorkflow::test_withdrawn_grade_drops_expression_on_recompute` |
 
 ## 跨模块状态与版本传播链
 
 1. `rollout_window_mgr` (M6) 在 SQLite WAL 中以 CAS 乐观锁推进 `active_edition_id` 与 `lock_version`（如 `GB1591-2008` → `GB1591-2018`）。
 2. `smelt_dict_store` (M3) 读取最新活跃指针与 SHA-256 `edition_hash`，自动淘汰旧版本缓存并加载不可变 `EditionSnapshot`。
-3. `standard_crosswalk` (M2) 随 `edition_hash` 刷新等价类并查集与代表元映射。
-4. `yield_floor_guard` (M4) 依据生效版本的分厚度屈服强度折减表与冲击功下限执行硬性裁决并生成 `DowngradeInterceptTicket`。
-5. `beam_rewrite_engine` (M5) 在安全通过的候选集合上执行长度归一化束搜索，产出最终跨标准改写表达式。
-6. `grade_replay_ledger` (M7) 将 `edition_id`、`edition_hash`、`lock_version`、改写表达式及拦截单持久化至 WAL 台账并支持原子快照导出与跨版本复核。
+3. `alloy_lexer` (M1) 依据快照的 `(edition_id, edition_hash)` 构建牌号词表；词表新增牌号立即进入检索，撤出牌号随快照消失。
+4. `standard_crosswalk` (M2) 随 `edition_hash` 刷新等价类并查集与代表元映射。
+5. `yield_floor_guard` (M4) 依据生效版本的分厚度屈服强度折减表与冲击功下限执行硬性裁决并生成 `DowngradeInterceptTicket`。
+6. `beam_rewrite_engine` (M5) 在安全通过的候选集合上执行长度归一化束搜索，产出最终跨标准改写表达式。
+7. `grade_replay_ledger` (M7) 将 `edition_id`、`edition_hash`、`lock_version`、改写表达式及拦截单持久化至 WAL 台账并支持原子快照导出与跨版本复核。

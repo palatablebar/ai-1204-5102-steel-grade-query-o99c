@@ -13,6 +13,7 @@ from steel_grade_query.alloy_lexer.contracts import (
     ParsedThickness,
     TokenKind,
 )
+from steel_grade_query.alloy_lexer.lexicon import GradeLexicon, default_lexicon
 
 ZERO_WIDTH_CHARS = frozenset({"\u200b", "\u200c", "\u200d", "\ufeff", "\u2060"})
 
@@ -37,27 +38,10 @@ SYMBOL_FOLD_TABLE: dict[str, str] = {
     "／": "/",
 }
 
-# Known steel grade code patterns (ordered from most specific to general).
-GRADE_PATTERN = re.compile(
-    r"(?<![A-Za-z0-9.])("
-    r"(?:ASTM\s+)?A572\s*Gr\.?\s*50|"
-    r"(?:ASTM\s+)?SA\s*516\s*Gr\.?\s*70|"
-    r"(?:ASTM\s+)?A36|"
-    r"(?:AISI\s*)?304|"
-    r"06Cr19Ni10|"
-    r"022Cr17Ni12Mo2|"
-    r"1\.4301|"
-    r"1\.4404|"
-    r"SUS\s*304|"
-    r"SUS\s*316L|"
-    r"(?:GB(?:/T)?\s*\d+\s+)?Q(?:235|345|355|390|420)[A-ER]|"
-    r"(?:JIS\s+G\d+\s+)?SM490[ABC]|"
-    r"(?:JIS\s+G\d+\s+)?SS400|"
-    r"(?:EN\s*\d*\s+)?S(?:235|355)(?:JR|J0|J2)|"
-    r"(?:EN\s*\d*\s+)?P(?:235|355)GH"
-    r")(?![A-Za-z0-9])",
-    re.IGNORECASE,
-)
+# The grade recognizer is built from the active dictionary lexicon instead of a
+# hard-coded regex, so catalog additions (e.g. Q460C) are recognized immediately
+# and withdrawn codes stop matching. Kept for callers that imported the old name.
+GRADE_PATTERN = default_lexicon().combined
 
 THICKNESS_EXPLICIT_PATTERN = re.compile(
     r"(?:[δtT]\s*=?\s*)"
@@ -73,7 +57,31 @@ DIMENSION_PLATE_PATTERN = re.compile(
 )
 
 THICKNESS_PLAIN_MM_PATTERN = re.compile(
-    r"(?<![A-Za-z0-9.*-])(\d+(?:\.\d+)?)\s*mm(?:\s*(?:厚板|中厚板|卷板|钢板))?",
+    r"(?<![A-Za-z0-9.*-])(\d+(?:\.\d+)?)"
+    r"(?:\s*(?:\+-|\+/-|±)\s*(\d+(?:\.\d+)?)|\s*-\s*(\d+(?:\.\d+)?))?"
+    r"\s*mm(?:\s*(?:厚板|中厚板|卷板|钢板))?",
+    re.IGNORECASE,
+)
+
+# Plate dimensions fused to a recognized grade (``Q460C12mm*2000*6000``,
+# ``Q460C3.0×1500mm``). Same body as DIMENSION_PLATE_PATTERN but without the
+# left lookbehind, because the preceding character is the grade's own last
+# character; this keeps the full triple in one token instead of letting the
+# dimension pass carve a ``width*length`` fragment out of it later.
+ADJACENT_DIMENSION_PATTERN = re.compile(
+    r"(\d+(?:\.\d+)?)\s*(?:mm)?\s*\*\s*(\d+(?:\.\d+)?)(?:\s*\*\s*(\d+(?:\.\d+)?))?\s*(?:mm)?",
+    re.IGNORECASE,
+)
+
+# Thickness immediately appended to a recognized grade code, e.g. ``Q460C16mm``.
+# The grade boundary is already consumed by the lexicon pass, so this pattern is
+# anchored at the grade end instead of relying on a left lookbehind that a letter
+# would defeat. This is what keeps thickness clauses intact when long and short
+# grade codes are interleaved in one query.
+ADJACENT_THICKNESS_PATTERN = re.compile(
+    r"(\d+(?:\.\d+)?)"
+    r"(?:\s*(?:\+-|\+/-)\s*(\d+(?:\.\d+)?)|\s*-\s*(\d+(?:\.\d+)?))?"
+    r"\s*mm\b",
     re.IGNORECASE,
 )
 
@@ -155,20 +163,15 @@ def build_folded_stream(raw_query: str) -> FoldedStream:
 
 
 def normalize_grade_code(raw_folded: str) -> str:
-    """Normalize grade mentions across spacing and standard prefix variations."""
+    """Deprecated alias kept for external callers.
+
+    Grade spelling now comes straight from the dictionary lexicon (the matched
+    code is already canonical), so this helper only strips whitespace and
+    standard prefixes and must not invent code-specific casing rules.
+    """
     cleaned = re.sub(r"\s+", "", raw_folded).upper()
     cleaned = re.sub(r"^(?:ASTM|EN\d*|JISG\d+|GB(?:/T)?\d+)", "", cleaned)
     cleaned = cleaned.replace("GR.", "Gr").replace("GR", "Gr")
-    if cleaned == "304" or cleaned == "AISI304":
-        return "AISI304"
-    if cleaned == "06CR19NI10":
-        return "06Cr19Ni10"
-    if cleaned == "022CR17NI12MO2":
-        return "022Cr17Ni12Mo2"
-    if cleaned == "A572Gr50":
-        return "A572Gr50"
-    if cleaned == "SA516Gr70":
-        return "SA516Gr70"
     return cleaned
 
 
@@ -187,16 +190,25 @@ def _span_overlaps(occupied: list[tuple[int, int]], start: int, end: int) -> boo
     return False
 
 
-def tokenize_alloy_query(raw_query: str) -> LexerResult:
-    """Scan mixed-script steel procurement query into typed tokens with exact raw offsets."""
+def tokenize_alloy_query(
+    raw_query: str,
+    lexicon: GradeLexicon | None = None,
+) -> LexerResult:
+    """Scan mixed-script steel procurement query into typed tokens with exact raw offsets.
+
+    ``lexicon`` supplies the grade dictionary; when omitted the packaged catalog
+    is used, so grade recognition always follows the current upstream word list.
+    """
     if not isinstance(raw_query, str):
         raise TypeError("raw_query must be a string")
 
+    grade_lexicon = lexicon or default_lexicon()
     stream = build_folded_stream(raw_query)
     folded = stream.folded_text
     occupied: list[tuple[int, int]] = []
     tokens: list[AlloyToken] = []
     grade_mentions: list[str] = []
+    grade_spans: list[tuple[int, int, str]] = []
     thickness_specs: list[ParsedThickness] = []
     chemistry_limits: list[ParsedChemistry] = []
     impact_specs: list[ParsedImpact] = []
@@ -217,15 +229,18 @@ def tokenize_alloy_query(raw_query: str) -> LexerResult:
             has_zero_width=stream.has_zero_width,
         )
 
-    # Pass 1: Known steel grades (highest priority).
-    for match in GRADE_PATTERN.finditer(folded):
-        f_start, f_end = match.span()
+    # Pass 1: Steel grades recognized from the active dictionary lexicon (highest priority).
+    for f_start, f_end, code in grade_lexicon.find_matches(folded):
         r_start, r_end = stream.to_raw_span(f_start, f_end)
         if _span_overlaps(occupied, r_start, r_end):
             continue
         raw_slice = raw_query[r_start:r_end]
-        norm = normalize_grade_code(match.group(1))
+        # The lexicon already yields the canonical dictionary spelling; do not
+        # re-case or prefix-strip it here, or a future catalog code would be
+        # silently rewritten into a hard-coded form.
+        norm = code
         occupied.append((r_start, r_end))
+        grade_spans.append((f_end, r_start, r_end, norm))
         tokens.append(
             AlloyToken(
                 kind=TokenKind.GRADE_CODE,
@@ -234,7 +249,10 @@ def tokenize_alloy_query(raw_query: str) -> LexerResult:
                 start=r_start,
                 end=r_end,
                 confidence=0.98,
-                metadata=(("canonical_mention", norm),),
+                metadata=(
+                    ("canonical_mention", norm),
+                    ("last_checked", grade_lexicon.edition_hash[:12]),
+                ),
             )
         )
         if norm not in grade_mentions:
@@ -274,6 +292,97 @@ def tokenize_alloy_query(raw_query: str) -> LexerResult:
             )
         )
 
+    # Pass 2b: Thickness or plate dimensions fused to a recognized grade
+    # (``Q460C16mm``, ``Q355B 16mm``, ``Q460C12mm*2000*6000``). This must run before
+    # the bare-mm and dimension passes, otherwise the fused number is taken as a
+    # standalone thickness and the ``width*length`` tail becomes a bogus dimension.
+    for f_grade_end, _grade_raw_start, _grade_raw_end, _code in grade_spans:
+        g_end = f_grade_end
+        if g_end >= len(folded):
+            continue
+        adjacent_dim = ADJACENT_DIMENSION_PATTERN.match(folded, g_end)
+        if adjacent_dim is not None:
+            f_start, f_end = adjacent_dim.span()
+            r_start, r_end = stream.to_raw_span(f_start, f_end)
+            if not _span_overlaps(occupied, r_start, r_end) and f_start <= g_end <= f_end:
+                thick = float(adjacent_dim.group(1))
+                if 0.0 < thick <= 500.0:
+                    raw_slice = raw_query[r_start:r_end]
+                    width = float(adjacent_dim.group(2))
+                    length = (
+                        float(adjacent_dim.group(3))
+                        if adjacent_dim.group(3) is not None
+                        else None
+                    )
+                    occupied.append((r_start, r_end))
+                    thickness_specs.append(
+                        ParsedThickness(
+                            nominal_mm=thick,
+                            tolerance_mm=None,
+                            upper_mm=None,
+                            start=r_start,
+                            end=r_end,
+                            raw_text=raw_slice,
+                        )
+                    )
+                    norm_dim = f"{thick:g}*{width:g}" + (
+                        f"*{length:g}" if length is not None else ""
+                    )
+                    tokens.append(
+                        AlloyToken(
+                            kind=TokenKind.DIMENSION_SPEC,
+                            raw_text=raw_slice,
+                            normalized=norm_dim,
+                            start=r_start,
+                            end=r_end,
+                            confidence=0.93,
+                            metadata=(
+                                ("thickness_mm", f"{thick:g}"),
+                                ("width_mm", f"{width:g}"),
+                                ("adjacent_to_grade", _code),
+                            ),
+                        )
+                    )
+                    continue
+
+        adjacent = ADJACENT_THICKNESS_PATTERN.match(folded, g_end)
+        if adjacent is None:
+            continue
+        f_start, f_end = adjacent.span()
+        r_start, r_end = stream.to_raw_span(f_start, f_end)
+        if _span_overlaps(occupied, r_start, r_end):
+            continue
+        nominal = float(adjacent.group(1))
+        tol = float(adjacent.group(2)) if adjacent.group(2) is not None else None
+        upper = float(adjacent.group(3)) if adjacent.group(3) is not None else None
+        raw_slice = raw_query[r_start:r_end]
+        if nominal <= 0.0 or nominal > 500.0:
+            warnings.append(f"implausible_thickness_mm:{nominal}")
+        occupied.append((r_start, r_end))
+        spec = ParsedThickness(
+            nominal_mm=nominal,
+            tolerance_mm=tol,
+            upper_mm=upper,
+            start=r_start,
+            end=r_end,
+            raw_text=raw_slice,
+        )
+        thickness_specs.append(spec)
+        tokens.append(
+            AlloyToken(
+                kind=TokenKind.THICKNESS_SPEC,
+                raw_text=raw_slice,
+                normalized=f"t={spec.effective_thickness_mm():.2f}mm",
+                start=r_start,
+                end=r_end,
+                confidence=0.93,
+                metadata=(
+                    ("effective_mm", f"{spec.effective_thickness_mm():.2f}"),
+                    ("adjacent_to_grade", _code),
+                ),
+            )
+        )
+
     # Pass 3: Plate/coil dimensions (12mm*2000*6000 or 3.0x1500mm).
     for match in DIMENSION_PLATE_PATTERN.finditer(folded):
         f_start, f_end = match.span()
@@ -307,21 +416,23 @@ def tokenize_alloy_query(raw_query: str) -> LexerResult:
             )
         )
 
-    # Pass 4: Plain mm thickness (e.g. 50mm厚板, 16mm).
+    # Pass 4: Plain mm thickness (e.g. 50mm厚板, 16mm, 25-30mm, 16±0.5mm).
     for match in THICKNESS_PLAIN_MM_PATTERN.finditer(folded):
         f_start, f_end = match.span()
         r_start, r_end = stream.to_raw_span(f_start, f_end)
         if _span_overlaps(occupied, r_start, r_end):
             continue
         nominal = float(match.group(1))
+        tol = float(match.group(2)) if match.group(2) is not None else None
+        upper = float(match.group(3)) if match.group(3) is not None else None
         raw_slice = raw_query[r_start:r_end]
         if nominal <= 0.0 or nominal > 500.0:
             warnings.append(f"implausible_thickness_mm:{nominal}")
         occupied.append((r_start, r_end))
         spec = ParsedThickness(
             nominal_mm=nominal,
-            tolerance_mm=None,
-            upper_mm=None,
+            tolerance_mm=tol,
+            upper_mm=upper,
             start=r_start,
             end=r_end,
             raw_text=raw_slice,
@@ -331,11 +442,11 @@ def tokenize_alloy_query(raw_query: str) -> LexerResult:
             AlloyToken(
                 kind=TokenKind.THICKNESS_SPEC,
                 raw_text=raw_slice,
-                normalized=f"t={nominal:.2f}mm",
+                normalized=f"t={spec.effective_thickness_mm():.2f}mm",
                 start=r_start,
                 end=r_end,
                 confidence=0.90,
-                metadata=(("effective_mm", f"{nominal:.2f}"),),
+                metadata=(("effective_mm", f"{spec.effective_thickness_mm():.2f}"),),
             )
         )
 

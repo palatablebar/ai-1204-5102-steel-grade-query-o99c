@@ -5,15 +5,36 @@ from __future__ import annotations
 from typing import Any
 
 from steel_grade_query.alloy_lexer.contracts import AlloyToken, LexerResult
+from steel_grade_query.alloy_lexer.lexicon import GradeLexicon, default_lexicon
 from steel_grade_query.alloy_lexer.tokenizer import tokenize_alloy_query
 
 
 class AlloyLexerService:
-    """Stateless lexical analyzer with strict raw-string character offset guarantees."""
+    """Lexical analyzer whose grade vocabulary follows the active dictionary.
+
+    The default recognizer is the packaged catalog (re-keyed by its SHA-256), so
+    upstream word-list edits take effect immediately. Callers that already hold
+    an edition snapshot can pass a snapshot-scoped ``GradeLexicon`` so a withdrawn
+    grade stops matching the moment that version is retired.
+    """
+
+    def __init__(self, lexicon: GradeLexicon | None = None) -> None:
+        self._lexicon = lexicon
+
+    @property
+    def lexicon(self) -> GradeLexicon:
+        """Return the lexicon currently backing grade recognition."""
+        if self._lexicon is None:
+            return default_lexicon()
+        return self._lexicon
+
+    def with_lexicon(self, lexicon: GradeLexicon) -> "AlloyLexerService":
+        """Return a derived analyzer bound to a specific snapshot-scoped lexicon."""
+        return AlloyLexerService(lexicon=lexicon)
 
     def analyze(self, raw_query: str) -> LexerResult:
         """Tokenize a raw steel procurement query and enforce offset alignment invariants."""
-        result = tokenize_alloy_query(raw_query)
+        result = tokenize_alloy_query(raw_query, lexicon=self.lexicon)
         self.verify_offset_invariants(result)
         return result
 

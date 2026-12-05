@@ -354,7 +354,7 @@
     {
       "edition_id": "GB1591-2018",
       "published_date": "2018-05-14",
-      "description": "Current GB/T 1591-2018 smelting catalog elevating Q355 series yield floor to 355 MPa",
+      "description": "Current GB/T 1591-2018 smelting catalog elevating Q355 series yield floor to 355 MPa; Q460C added with 2020 catalog revision",
       "grades": [
         {
           "code": "Q355B",
@@ -397,6 +397,26 @@
             {"max_mm": 100.0, "yield_mpa": 315.0}
           ],
           "mill_availability": 0.92
+        },
+        {
+          "code": "Q460C",
+          "standard": "GB",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 460.0,
+          "tensile_min_mpa": 550.0,
+          "impact_temp_c": 0.0,
+          "impact_joules": 34.0,
+          "max_c": 0.18,
+          "max_s": 0.025,
+          "max_p": 0.025,
+          "max_ceq": 0.46,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 460.0},
+            {"max_mm": 40.0, "yield_mpa": 440.0},
+            {"max_mm": 63.0, "yield_mpa": 430.0},
+            {"max_mm": 100.0, "yield_mpa": 410.0}
+          ],
+          "mill_availability": 0.78
         },
         {
           "code": "Q345B",
@@ -716,12 +736,33 @@
             {"max_mm": 60.0, "yield_mpa": 335.0}
           ],
           "mill_availability": 0.83
+        },
+        {
+          "code": "S460ML",
+          "standard": "EN",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 460.0,
+          "tensile_min_mpa": 540.0,
+          "impact_temp_c": -50.0,
+          "impact_joules": 34.0,
+          "max_c": 0.16,
+          "max_s": 0.025,
+          "max_p": 0.025,
+          "max_ceq": 0.46,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 460.0},
+            {"max_mm": 40.0, "yield_mpa": 440.0},
+            {"max_mm": 63.0, "yield_mpa": 430.0},
+            {"max_mm": 100.0, "yield_mpa": 410.0}
+          ],
+          "mill_availability": 0.74
         }
       ],
       "crosswalk_edges": [
         {"src": "Q355B", "dst": "SM490B", "confidence": 0.96, "pmi": 2.9},
         {"src": "SM490B", "dst": "A572Gr50", "confidence": 0.94, "pmi": 2.6},
         {"src": "A572Gr50", "dst": "S355JR", "confidence": 0.95, "pmi": 2.7},
+        {"src": "Q460C", "dst": "S460ML", "confidence": 0.88, "pmi": 2.2},
         {"src": "Q355B", "dst": "Q345B", "confidence": 0.88, "pmi": 2.5},
         {"src": "Q355B", "dst": "Q235B", "confidence": 0.72, "pmi": 1.9},
         {"src": "Q355D", "dst": "S355J2", "confidence": 0.97, "pmi": 3.0},
