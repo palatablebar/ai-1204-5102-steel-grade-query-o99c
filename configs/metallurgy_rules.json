@@ -1,0 +1,846 @@
+{
+  "default_edition": "GB1591-2018",
+  "standard_priority": {
+    "GB": 1,
+    "EN": 2,
+    "ASTM": 3,
+    "JIS": 4
+  },
+  "beam_defaults": {
+    "beam_width": 5,
+    "max_steps": 4,
+    "length_alpha": 0.65,
+    "temperature": 1.0,
+    "max_equivalents_per_grade": 4
+  },
+  "safety_rules": {
+    "allow_higher_yield_substitution": true,
+    "max_yield_overgrade_mpa": 120.0,
+    "require_same_alloy_family": true,
+    "allow_colder_impact_temp": true,
+    "max_sulfur_tolerance_margin": 0.005,
+    "max_ceq_tolerance_margin": 0.02
+  },
+  "rollout_gates": {
+    "min_eval_queries": 3,
+    "max_zero_hit_rate": 0.35,
+    "min_mrr": 0.45,
+    "max_downgrade_leak_rate": 0.0
+  },
+  "editions": [
+    {
+      "edition_id": "GB1591-2008",
+      "published_date": "2008-12-01",
+      "description": "Legacy GB/T 1591-2008 structural steel smelting catalog with Q345 series baseline",
+      "grades": [
+        {
+          "code": "Q345B",
+          "standard": "GB",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 345.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.20,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 345.0},
+            {"max_mm": 40.0, "yield_mpa": 335.0},
+            {"max_mm": 63.0, "yield_mpa": 325.0},
+            {"max_mm": 100.0, "yield_mpa": 305.0}
+          ],
+          "mill_availability": 0.96
+        },
+        {
+          "code": "Q345D",
+          "standard": "GB",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 345.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": -20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.18,
+          "max_s": 0.030,
+          "max_p": 0.030,
+          "max_ceq": 0.44,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 345.0},
+            {"max_mm": 40.0, "yield_mpa": 335.0},
+            {"max_mm": 63.0, "yield_mpa": 325.0},
+            {"max_mm": 100.0, "yield_mpa": 305.0}
+          ],
+          "mill_availability": 0.88
+        },
+        {
+          "code": "Q355B",
+          "standard": "GB",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.20,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0},
+            {"max_mm": 100.0, "yield_mpa": 315.0}
+          ],
+          "mill_availability": 0.72
+        },
+        {
+          "code": "SM490A",
+          "standard": "JIS",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 325.0,
+          "tensile_min_mpa": 490.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 27.0,
+          "max_c": 0.20,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.44,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 325.0},
+            {"max_mm": 40.0, "yield_mpa": 315.0},
+            {"max_mm": 100.0, "yield_mpa": 295.0}
+          ],
+          "mill_availability": 0.85
+        },
+        {
+          "code": "SM490B",
+          "standard": "JIS",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 345.0,
+          "tensile_min_mpa": 490.0,
+          "impact_temp_c": 0.0,
+          "impact_joules": 34.0,
+          "max_c": 0.18,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.44,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 345.0},
+            {"max_mm": 40.0, "yield_mpa": 335.0},
+            {"max_mm": 100.0, "yield_mpa": 315.0}
+          ],
+          "mill_availability": 0.90
+        },
+        {
+          "code": "A572Gr50",
+          "standard": "ASTM",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 345.0,
+          "tensile_min_mpa": 450.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.23,
+          "max_s": 0.030,
+          "max_p": 0.030,
+          "max_ceq": 0.46,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 345.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 100.0, "yield_mpa": 345.0}
+          ],
+          "mill_availability": 0.89
+        },
+        {
+          "code": "S355JR",
+          "standard": "EN",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.20,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0},
+            {"max_mm": 100.0, "yield_mpa": 315.0}
+          ],
+          "mill_availability": 0.91
+        },
+        {
+          "code": "S355J2",
+          "standard": "EN",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": -20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.20,
+          "max_s": 0.025,
+          "max_p": 0.025,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0},
+            {"max_mm": 100.0, "yield_mpa": 315.0}
+          ],
+          "mill_availability": 0.86
+        },
+        {
+          "code": "Q235B",
+          "standard": "GB",
+          "alloy_family": "carbon_structural",
+          "yield_mpa": 235.0,
+          "tensile_min_mpa": 370.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 27.0,
+          "max_c": 0.20,
+          "max_s": 0.045,
+          "max_p": 0.045,
+          "max_ceq": 0.42,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 235.0},
+            {"max_mm": 40.0, "yield_mpa": 225.0},
+            {"max_mm": 63.0, "yield_mpa": 215.0},
+            {"max_mm": 100.0, "yield_mpa": 215.0}
+          ],
+          "mill_availability": 0.99
+        },
+        {
+          "code": "SS400",
+          "standard": "JIS",
+          "alloy_family": "carbon_structural",
+          "yield_mpa": 245.0,
+          "tensile_min_mpa": 400.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 27.0,
+          "max_c": 0.22,
+          "max_s": 0.050,
+          "max_p": 0.050,
+          "max_ceq": 0.43,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 245.0},
+            {"max_mm": 40.0, "yield_mpa": 235.0},
+            {"max_mm": 100.0, "yield_mpa": 215.0}
+          ],
+          "mill_availability": 0.95
+        },
+        {
+          "code": "A36",
+          "standard": "ASTM",
+          "alloy_family": "carbon_structural",
+          "yield_mpa": 250.0,
+          "tensile_min_mpa": 400.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 27.0,
+          "max_c": 0.26,
+          "max_s": 0.050,
+          "max_p": 0.040,
+          "max_ceq": 0.44,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 250.0},
+            {"max_mm": 40.0, "yield_mpa": 250.0},
+            {"max_mm": 100.0, "yield_mpa": 250.0}
+          ],
+          "mill_availability": 0.94
+        },
+        {
+          "code": "S235JR",
+          "standard": "EN",
+          "alloy_family": "carbon_structural",
+          "yield_mpa": 235.0,
+          "tensile_min_mpa": 360.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 27.0,
+          "max_c": 0.17,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.35,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 235.0},
+            {"max_mm": 40.0, "yield_mpa": 225.0},
+            {"max_mm": 63.0, "yield_mpa": 215.0}
+          ],
+          "mill_availability": 0.90
+        },
+        {
+          "code": "06Cr19Ni10",
+          "standard": "GB",
+          "alloy_family": "austenitic_stainless",
+          "yield_mpa": 205.0,
+          "tensile_min_mpa": 520.0,
+          "impact_temp_c": -196.0,
+          "impact_joules": 60.0,
+          "max_c": 0.08,
+          "max_s": 0.030,
+          "max_p": 0.045,
+          "max_ceq": 0.30,
+          "thickness_derating": [
+            {"max_mm": 100.0, "yield_mpa": 205.0}
+          ],
+          "mill_availability": 0.97
+        },
+        {
+          "code": "SUS304",
+          "standard": "JIS",
+          "alloy_family": "austenitic_stainless",
+          "yield_mpa": 205.0,
+          "tensile_min_mpa": 520.0,
+          "impact_temp_c": -196.0,
+          "impact_joules": 60.0,
+          "max_c": 0.08,
+          "max_s": 0.030,
+          "max_p": 0.045,
+          "max_ceq": 0.30,
+          "thickness_derating": [
+            {"max_mm": 100.0, "yield_mpa": 205.0}
+          ],
+          "mill_availability": 0.98
+        },
+        {
+          "code": "AISI304",
+          "standard": "ASTM",
+          "alloy_family": "austenitic_stainless",
+          "yield_mpa": 205.0,
+          "tensile_min_mpa": 515.0,
+          "impact_temp_c": -196.0,
+          "impact_joules": 60.0,
+          "max_c": 0.08,
+          "max_s": 0.030,
+          "max_p": 0.045,
+          "max_ceq": 0.30,
+          "thickness_derating": [
+            {"max_mm": 100.0, "yield_mpa": 205.0}
+          ],
+          "mill_availability": 0.94
+        },
+        {
+          "code": "1.4301",
+          "standard": "EN",
+          "alloy_family": "austenitic_stainless",
+          "yield_mpa": 210.0,
+          "tensile_min_mpa": 520.0,
+          "impact_temp_c": -196.0,
+          "impact_joules": 60.0,
+          "max_c": 0.07,
+          "max_s": 0.015,
+          "max_p": 0.045,
+          "max_ceq": 0.30,
+          "thickness_derating": [
+            {"max_mm": 100.0, "yield_mpa": 210.0}
+          ],
+          "mill_availability": 0.86
+        }
+      ],
+      "crosswalk_edges": [
+        {"src": "Q345B", "dst": "SM490B", "confidence": 0.93, "pmi": 2.4},
+        {"src": "SM490B", "dst": "A572Gr50", "confidence": 0.91, "pmi": 2.2},
+        {"src": "A572Gr50", "dst": "S355JR", "confidence": 0.92, "pmi": 2.3},
+        {"src": "Q345B", "dst": "Q355B", "confidence": 0.89, "pmi": 2.1},
+        {"src": "Q345B", "dst": "SM490A", "confidence": 0.78, "pmi": 1.6},
+        {"src": "Q345D", "dst": "S355J2", "confidence": 0.94, "pmi": 2.5},
+        {"src": "Q235B", "dst": "SS400", "confidence": 0.95, "pmi": 2.7},
+        {"src": "SS400", "dst": "A36", "confidence": 0.92, "pmi": 2.4},
+        {"src": "A36", "dst": "S235JR", "confidence": 0.90, "pmi": 2.1},
+        {"src": "06Cr19Ni10", "dst": "SUS304", "confidence": 0.99, "pmi": 3.1},
+        {"src": "SUS304", "dst": "AISI304", "confidence": 0.98, "pmi": 3.0},
+        {"src": "AISI304", "dst": "1.4301", "confidence": 0.97, "pmi": 2.8}
+      ]
+    },
+    {
+      "edition_id": "GB1591-2018",
+      "published_date": "2018-05-14",
+      "description": "Current GB/T 1591-2018 smelting catalog elevating Q355 series yield floor to 355 MPa",
+      "grades": [
+        {
+          "code": "Q355B",
+          "standard": "GB",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.24,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0},
+            {"max_mm": 80.0, "yield_mpa": 325.0},
+            {"max_mm": 100.0, "yield_mpa": 315.0}
+          ],
+          "mill_availability": 0.98
+        },
+        {
+          "code": "Q355D",
+          "standard": "GB",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": -20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.20,
+          "max_s": 0.025,
+          "max_p": 0.025,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0},
+            {"max_mm": 80.0, "yield_mpa": 325.0},
+            {"max_mm": 100.0, "yield_mpa": 315.0}
+          ],
+          "mill_availability": 0.92
+        },
+        {
+          "code": "Q345B",
+          "standard": "GB",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 345.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.20,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 345.0},
+            {"max_mm": 40.0, "yield_mpa": 335.0},
+            {"max_mm": 63.0, "yield_mpa": 325.0},
+            {"max_mm": 100.0, "yield_mpa": 305.0}
+          ],
+          "mill_availability": 0.65
+        },
+        {
+          "code": "SM490B",
+          "standard": "JIS",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 490.0,
+          "impact_temp_c": 0.0,
+          "impact_joules": 34.0,
+          "max_c": 0.18,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.44,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0},
+            {"max_mm": 100.0, "yield_mpa": 315.0}
+          ],
+          "mill_availability": 0.91
+        },
+        {
+          "code": "SM490C",
+          "standard": "JIS",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 490.0,
+          "impact_temp_c": -20.0,
+          "impact_joules": 47.0,
+          "max_c": 0.18,
+          "max_s": 0.030,
+          "max_p": 0.030,
+          "max_ceq": 0.44,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0}
+          ],
+          "mill_availability": 0.84
+        },
+        {
+          "code": "A572Gr50",
+          "standard": "ASTM",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 450.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.23,
+          "max_s": 0.030,
+          "max_p": 0.030,
+          "max_ceq": 0.46,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 100.0, "yield_mpa": 345.0}
+          ],
+          "mill_availability": 0.90
+        },
+        {
+          "code": "S355JR",
+          "standard": "EN",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.24,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0},
+            {"max_mm": 80.0, "yield_mpa": 325.0},
+            {"max_mm": 100.0, "yield_mpa": 315.0}
+          ],
+          "mill_availability": 0.93
+        },
+        {
+          "code": "S355J2",
+          "standard": "EN",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": -20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.20,
+          "max_s": 0.025,
+          "max_p": 0.025,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0},
+            {"max_mm": 80.0, "yield_mpa": 325.0}
+          ],
+          "mill_availability": 0.89
+        },
+        {
+          "code": "Q235B",
+          "standard": "GB",
+          "alloy_family": "carbon_structural",
+          "yield_mpa": 235.0,
+          "tensile_min_mpa": 370.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 27.0,
+          "max_c": 0.20,
+          "max_s": 0.045,
+          "max_p": 0.045,
+          "max_ceq": 0.42,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 235.0},
+            {"max_mm": 40.0, "yield_mpa": 225.0},
+            {"max_mm": 63.0, "yield_mpa": 215.0},
+            {"max_mm": 100.0, "yield_mpa": 215.0}
+          ],
+          "mill_availability": 0.99
+        },
+        {
+          "code": "SS400",
+          "standard": "JIS",
+          "alloy_family": "carbon_structural",
+          "yield_mpa": 245.0,
+          "tensile_min_mpa": 400.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 27.0,
+          "max_c": 0.22,
+          "max_s": 0.050,
+          "max_p": 0.050,
+          "max_ceq": 0.43,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 245.0},
+            {"max_mm": 40.0, "yield_mpa": 235.0},
+            {"max_mm": 100.0, "yield_mpa": 215.0}
+          ],
+          "mill_availability": 0.95
+        },
+        {
+          "code": "A36",
+          "standard": "ASTM",
+          "alloy_family": "carbon_structural",
+          "yield_mpa": 250.0,
+          "tensile_min_mpa": 400.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 27.0,
+          "max_c": 0.26,
+          "max_s": 0.050,
+          "max_p": 0.040,
+          "max_ceq": 0.44,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 250.0},
+            {"max_mm": 40.0, "yield_mpa": 250.0},
+            {"max_mm": 100.0, "yield_mpa": 250.0}
+          ],
+          "mill_availability": 0.94
+        },
+        {
+          "code": "S235JR",
+          "standard": "EN",
+          "alloy_family": "carbon_structural",
+          "yield_mpa": 235.0,
+          "tensile_min_mpa": 360.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 27.0,
+          "max_c": 0.17,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.35,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 235.0},
+            {"max_mm": 40.0, "yield_mpa": 225.0},
+            {"max_mm": 63.0, "yield_mpa": 215.0}
+          ],
+          "mill_availability": 0.90
+        },
+        {
+          "code": "06Cr19Ni10",
+          "standard": "GB",
+          "alloy_family": "austenitic_stainless",
+          "yield_mpa": 205.0,
+          "tensile_min_mpa": 520.0,
+          "impact_temp_c": -196.0,
+          "impact_joules": 60.0,
+          "max_c": 0.08,
+          "max_s": 0.030,
+          "max_p": 0.045,
+          "max_ceq": 0.30,
+          "thickness_derating": [
+            {"max_mm": 100.0, "yield_mpa": 205.0}
+          ],
+          "mill_availability": 0.97
+        },
+        {
+          "code": "SUS304",
+          "standard": "JIS",
+          "alloy_family": "austenitic_stainless",
+          "yield_mpa": 205.0,
+          "tensile_min_mpa": 520.0,
+          "impact_temp_c": -196.0,
+          "impact_joules": 60.0,
+          "max_c": 0.08,
+          "max_s": 0.030,
+          "max_p": 0.045,
+          "max_ceq": 0.30,
+          "thickness_derating": [
+            {"max_mm": 100.0, "yield_mpa": 205.0}
+          ],
+          "mill_availability": 0.98
+        },
+        {
+          "code": "AISI304",
+          "standard": "ASTM",
+          "alloy_family": "austenitic_stainless",
+          "yield_mpa": 205.0,
+          "tensile_min_mpa": 515.0,
+          "impact_temp_c": -196.0,
+          "impact_joules": 60.0,
+          "max_c": 0.08,
+          "max_s": 0.030,
+          "max_p": 0.045,
+          "max_ceq": 0.30,
+          "thickness_derating": [
+            {"max_mm": 100.0, "yield_mpa": 205.0}
+          ],
+          "mill_availability": 0.94
+        },
+        {
+          "code": "1.4301",
+          "standard": "EN",
+          "alloy_family": "austenitic_stainless",
+          "yield_mpa": 210.0,
+          "tensile_min_mpa": 520.0,
+          "impact_temp_c": -196.0,
+          "impact_joules": 60.0,
+          "max_c": 0.07,
+          "max_s": 0.015,
+          "max_p": 0.045,
+          "max_ceq": 0.30,
+          "thickness_derating": [
+            {"max_mm": 100.0, "yield_mpa": 210.0}
+          ],
+          "mill_availability": 0.86
+        },
+        {
+          "code": "Q345R",
+          "standard": "GB",
+          "alloy_family": "pressure_vessel",
+          "yield_mpa": 345.0,
+          "tensile_min_mpa": 510.0,
+          "impact_temp_c": 0.0,
+          "impact_joules": 34.0,
+          "max_c": 0.20,
+          "max_s": 0.015,
+          "max_p": 0.025,
+          "max_ceq": 0.44,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 345.0},
+            {"max_mm": 36.0, "yield_mpa": 325.0},
+            {"max_mm": 60.0, "yield_mpa": 305.0}
+          ],
+          "mill_availability": 0.90
+        },
+        {
+          "code": "SA516Gr70",
+          "standard": "ASTM",
+          "alloy_family": "pressure_vessel",
+          "yield_mpa": 260.0,
+          "tensile_min_mpa": 485.0,
+          "impact_temp_c": -20.0,
+          "impact_joules": 34.0,
+          "max_c": 0.27,
+          "max_s": 0.025,
+          "max_p": 0.025,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 100.0, "yield_mpa": 260.0}
+          ],
+          "mill_availability": 0.88
+        },
+        {
+          "code": "P355GH",
+          "standard": "EN",
+          "alloy_family": "pressure_vessel",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 510.0,
+          "impact_temp_c": 0.0,
+          "impact_joules": 34.0,
+          "max_c": 0.22,
+          "max_s": 0.015,
+          "max_p": 0.025,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 60.0, "yield_mpa": 335.0}
+          ],
+          "mill_availability": 0.83
+        }
+      ],
+      "crosswalk_edges": [
+        {"src": "Q355B", "dst": "SM490B", "confidence": 0.96, "pmi": 2.9},
+        {"src": "SM490B", "dst": "A572Gr50", "confidence": 0.94, "pmi": 2.6},
+        {"src": "A572Gr50", "dst": "S355JR", "confidence": 0.95, "pmi": 2.7},
+        {"src": "Q355B", "dst": "Q345B", "confidence": 0.88, "pmi": 2.5},
+        {"src": "Q355B", "dst": "Q235B", "confidence": 0.72, "pmi": 1.9},
+        {"src": "Q355D", "dst": "S355J2", "confidence": 0.97, "pmi": 3.0},
+        {"src": "S355J2", "dst": "SM490C", "confidence": 0.95, "pmi": 2.8},
+        {"src": "Q235B", "dst": "SS400", "confidence": 0.96, "pmi": 2.8},
+        {"src": "SS400", "dst": "A36", "confidence": 0.93, "pmi": 2.5},
+        {"src": "A36", "dst": "S235JR", "confidence": 0.91, "pmi": 2.2},
+        {"src": "06Cr19Ni10", "dst": "SUS304", "confidence": 0.99, "pmi": 3.2},
+        {"src": "SUS304", "dst": "AISI304", "confidence": 0.98, "pmi": 3.1},
+        {"src": "AISI304", "dst": "1.4301", "confidence": 0.97, "pmi": 2.9},
+        {"src": "Q345R", "dst": "P355GH", "confidence": 0.94, "pmi": 2.6},
+        {"src": "Q345R", "dst": "SA516Gr70", "confidence": 0.85, "pmi": 2.3}
+      ]
+    },
+    {
+      "edition_id": "GB1591-2024-TIGHT",
+      "published_date": "2024-09-01",
+      "description": "Tightened bridge and marine smelting edition with stricter -20C Charpy impact and sulfur caps",
+      "grades": [
+        {
+          "code": "Q355B",
+          "standard": "GB",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 40.0,
+          "max_c": 0.20,
+          "max_s": 0.025,
+          "max_p": 0.025,
+          "max_ceq": 0.43,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0},
+            {"max_mm": 100.0, "yield_mpa": 320.0}
+          ],
+          "mill_availability": 0.94
+        },
+        {
+          "code": "Q355D",
+          "standard": "GB",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": -20.0,
+          "impact_joules": 47.0,
+          "max_c": 0.18,
+          "max_s": 0.020,
+          "max_p": 0.020,
+          "max_ceq": 0.42,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0}
+          ],
+          "mill_availability": 0.89
+        },
+        {
+          "code": "S355J2",
+          "standard": "EN",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": -20.0,
+          "impact_joules": 47.0,
+          "max_c": 0.18,
+          "max_s": 0.020,
+          "max_p": 0.020,
+          "max_ceq": 0.43,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0},
+            {"max_mm": 63.0, "yield_mpa": 335.0}
+          ],
+          "mill_availability": 0.87
+        },
+        {
+          "code": "SM490C",
+          "standard": "JIS",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 490.0,
+          "impact_temp_c": -20.0,
+          "impact_joules": 47.0,
+          "max_c": 0.18,
+          "max_s": 0.020,
+          "max_p": 0.020,
+          "max_ceq": 0.43,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0}
+          ],
+          "mill_availability": 0.82
+        },
+        {
+          "code": "S355JR",
+          "standard": "EN",
+          "alloy_family": "hsla_structural",
+          "yield_mpa": 355.0,
+          "tensile_min_mpa": 470.0,
+          "impact_temp_c": 20.0,
+          "impact_joules": 27.0,
+          "max_c": 0.24,
+          "max_s": 0.035,
+          "max_p": 0.035,
+          "max_ceq": 0.45,
+          "thickness_derating": [
+            {"max_mm": 16.0, "yield_mpa": 355.0},
+            {"max_mm": 40.0, "yield_mpa": 345.0}
+          ],
+          "mill_availability": 0.91
+        }
+      ],
+      "crosswalk_edges": [
+        {"src": "Q355D", "dst": "S355J2", "confidence": 0.98, "pmi": 3.1},
+        {"src": "S355J2", "dst": "SM490C", "confidence": 0.96, "pmi": 2.9},
+        {"src": "Q355B", "dst": "S355JR", "confidence": 0.91, "pmi": 2.5}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "dataset_name": "procurement_queries_normal",
+  "description": "Realistic cross-standard steel procurement search queries with thickness, impact temperature, and chemistry constraints",
+  "queries": [
+    {
+      "query_id": "PQ-001",
+      "raw_query": "低合金中厚板 Q355B δ=16±0.5mm C≤0.20% 建筑钢结构",
+      "expected_canonical": "Q355B",
+      "expected_equivalents": ["Q355B", "S355JR", "A572Gr50", "SM490B"],
+      "forbidden_downgrades": ["Q345B", "Q235B"]
+    },
+    {
+      "query_id": "PQ-002",
+      "raw_query": "桥梁用钢 Ｑ３５５Ｄ ｔ＝２４ｍｍ －２０℃冲击≥34J S≤0.025%",
+      "expected_canonical": "Q355D",
+      "expected_equivalents": ["Q355D", "S355J2", "SM490C"],
+      "forbidden_downgrades": ["Q355B", "Q345B", "Q235B"]
+    },
+    {
+      "query_id": "PQ-003",
+      "raw_query": "不锈钢卷板 SUS304 3.0×1500mm 06Cr19Ni10 食品级",
+      "expected_canonical": "06Cr19Ni10",
+      "expected_equivalents": ["06Cr19Ni10", "1.4301", "AISI304", "SUS304"],
+      "forbidden_downgrades": []
+    },
+    {
+      "query_id": "PQ-004",
+      "raw_query": "压力容器板 Q345R t=14mm 0℃冲击 锅炉筒体",
+      "expected_canonical": "Q345R",
+      "expected_equivalents": ["Q345R", "P355GH"],
+      "forbidden_downgrades": ["SA516Gr70"]
+    },
+    {
+      "query_id": "PQ-005",
+      "raw_query": "碳素结构钢 A36 12mm*2000*6000 现货直发",
+      "expected_canonical": "Q235B",
+      "expected_equivalents": ["A36"],
+      "forbidden_downgrades": ["Q235B", "SS400", "S235JR"]
+    },
+    {
+      "query_id": "PQ-006",
+      "raw_query": "EN S355JR 50mm厚板 屈服下限校核",
+      "expected_canonical": "Q355B",
+      "expected_equivalents": ["Q355B", "S355JR", "A572Gr50", "SM490B"],
+      "forbidden_downgrades": ["Q345B", "Q235B"]
+    }
+  ]
+}

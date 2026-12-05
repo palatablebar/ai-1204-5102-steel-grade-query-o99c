@@ -1,0 +1,19 @@
+{
+  "dataset_name": "metallurgy_editions_seed",
+  "description": "Cross-edition rollout verification cases contrasting GB1591-2008 and GB1591-2018",
+  "eval_batches": [
+    {
+      "batch_id": "EVAL-NORMAL",
+      "cases": [
+        {"query_id": "E1", "raw_query": "Q355B 16mm", "relevant_grades": ["Q355B", "S355JR", "SM490B", "A572Gr50"]},
+        {"query_id": "E2", "raw_query": "Q355D -20℃ 20mm", "relevant_grades": ["Q355D", "S355J2", "SM490C"]},
+        {"query_id": "E3", "raw_query": "SUS304 3mm", "relevant_grades": ["06Cr19Ni10", "SUS304", "AISI304", "1.4301"]},
+        {"query_id": "E4", "raw_query": "Q235B 10mm", "relevant_grades": ["Q235B", "SS400", "A36", "S235JR"]}
+      ]
+    },
+    {
+      "batch_id": "EVAL-EMPTY",
+      "cases": []
+    }
+  ]
+}

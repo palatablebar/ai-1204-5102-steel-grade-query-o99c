@@ -1,0 +1,36 @@
+{
+  "dataset_name": "procurement_queries_degraded",
+  "description": "Dirty and adversarial steel queries: empty strings, whitespace/control chars, unknown grades, extreme thickness, full-width mixed tokens, and downgrade traps",
+  "queries": [
+    {
+      "query_id": "DQ-001",
+      "raw_query": "",
+      "scenario": "empty_query_zero_hit"
+    },
+    {
+      "query_id": "DQ-002",
+      "raw_query": "   \t\u200b   ",
+      "scenario": "whitespace_and_zwsp_only"
+    },
+    {
+      "query_id": "DQ-003",
+      "raw_query": "未知牌号 XYZ9999K δ=999mm C≤-0.5%",
+      "scenario": "unknown_grade_and_impossible_chemistry"
+    },
+    {
+      "query_id": "DQ-004",
+      "raw_query": "　Ｑ３５５Ｂ　替换　Ｑ２３５Ｂ　δ＝１２±０．３ｍｍ　",
+      "scenario": "fullwidth_mixed_downgrade_attempt"
+    },
+    {
+      "query_id": "DQ-005",
+      "raw_query": "Q355D -40℃ 极寒冲击需求 δ=60mm",
+      "scenario": "extreme_cold_impact_gate"
+    },
+    {
+      "query_id": "DQ-006",
+      "raw_query": "SUS304 混配 Q355B 跨合金族查询",
+      "scenario": "cross_alloy_family_mismatch"
+    }
+  ]
+}

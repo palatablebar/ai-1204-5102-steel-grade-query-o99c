@@ -1,0 +1,23 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "18302:8000"
+    environment:
+      STEEL_QUERY_HOST: "0.0.0.0"
+      STEEL_QUERY_PORT: "8000"
+      STEEL_QUERY_DB_PATH: "/data/steel_grade_query.db"
+      STEEL_QUERY_CONFIG_PATH: "/app/configs/metallurgy_rules.json"
+    volumes:
+      - steel_grade_data:/data
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2).read()"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  steel_grade_data:

@@ -1,0 +1,17 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "steel-grade-query"
+version = "1.0.0"
+description = "Cross-standard steel grade query rewriting and smelting specification dictionary engine."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+steel-grade-query = "steel_grade_query.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
